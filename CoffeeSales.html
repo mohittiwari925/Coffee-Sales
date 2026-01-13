@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Analytics | Vending Machine EDA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+        body { 
+            font-family: 'Quicksand', sans-serif; 
+            background: #120d0b; /* Dark coffee bean brown */
+            color: #f3ece7;
+        }
+        .coffee-card { 
+            background: rgba(43, 30, 22, 0.6); 
+            backdrop-filter: blur(10px); 
+            border: 1px solid rgba(160, 110, 80, 0.2); 
+            border-radius: 24px;
+        }
+        .stat-value { color: #d4a373; }
+        .accent-bg { background: #d4a373; }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold tracking-tight">Vending Machine Insights</h1>
+                <p class="text-stone-400">Analysis of purchasing patterns & sales trends</p>
+            </div>
+            <div class="flex gap-3">
+                <button class="bg-stone-800 px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-stone-700 transition">Download PDF</button>
+                <button class="accent-bg text-stone-900 px-5 py-2.5 rounded-full text-sm font-semibold hover:opacity-90 transition">Refresh Data</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div class="coffee-card p-6">
+                <p class="text-stone-500 text-xs font-bold uppercase mb-2">Top Product</p>
+                <h3 class="text-2xl font-bold">Latte</h3>
+                <p class="text-sm text-stone-400 mt-1">Peak sales at 10:00 AM</p>
+            </div>
+            <div class="coffee-card p-6">
+                <p class="text-stone-500 text-xs font-bold uppercase mb-2">Total Transactions</p>
+                <h3 class="text-2xl font-bold">4,120</h3>
+                <p class="text-green-400 text-sm mt-1">↑ 14% this month</p>
+            </div>
+            <div class="coffee-card p-6">
+                <p class="text-stone-500 text-xs font-bold uppercase mb-2">Avg. Ticket Size</p>
+                <h3 class="text-2xl font-bold">₹240</h3>
+                <p class="text-stone-400 text-sm mt-1">Steady growth</p>
+            </div>
+            <div class="coffee-card p-6">
+                <p class="text-stone-500 text-xs font-bold uppercase mb-2">Machine Status</p>
+                <div class="flex items-center gap-2 mt-2">
+                    <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></span>
+                    <h3 class="text-xl font-bold">Active</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 coffee-card p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-xl font-bold">Hourly Traffic Pattern</h3>
+                    <select class="bg-stone-800 text-xs rounded-lg px-3 py-1 border-none outline-none">
+                        <option>All Products</option>
+                        <option>Latte</option>
+                        <option>Cappuccino</option>
+                    </select>
+                </div>
+                <div class="h-[300px]">
+                    <canvas id="hourlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="coffee-card p-8">
+                <h3 class="text-xl font-bold mb-8">Sales Distribution</h3>
+                <div class="h-[250px] flex justify-center">
+                    <canvas id="productChart"></canvas>
+                </div>
+                <div class="mt-6 space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-stone-400">Coffee with Milk</span>
+                        <span class="font-bold">62%</span>
+                    </div>
+                    <div class="w-full bg-stone-800 h-1.5 rounded-full">
+                        <div class="bg-amber-600 h-1.5 rounded-full" style="width: 62%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 coffee-card overflow-hidden">
+            <div class="p-8 border-b border-stone-800">
+                <h3 class="text-xl font-bold">Live Sales Feed</h3>
+            </div>
+            <table class="w-full text-left">
+                <thead class="bg-stone-900/50 text-stone-500 text-xs uppercase">
+                    <tr>
+                        <th class="px-8 py-4">Time</th>
+                        <th class="px-8 py-4">Item</th>
+                        <th class="px-8 py-4">Payment</th>
+                        <th class="px-8 py-4 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-800/50 text-sm">
+                    <tr class="hover:bg-white/[0.02]">
+                        <td class="px-8 py-5">10:14 AM</td>
+                        <td class="px-8 py-5 font-semibold">Latte</td>
+                        <td class="px-8 py-5"><span class="bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full text-[10px]">CARD</span></td>
+                        <td class="px-8 py-5 text-right font-bold text-amber-200">₹180</td>
+                    </tr>
+                    <tr class="hover:bg-white/[0.02]">
+                        <td class="px-8 py-5">10:05 AM</td>
+                        <td class="px-8 py-5 font-semibold">Cappuccino</td>
+                        <td class="px-8 py-5"><span class="bg-amber-500/10 text-amber-500 px-3 py-1 rounded-full text-[10px]">CASH</span></td>
+                        <td class="px-8 py-5 text-right font-bold text-amber-200">₹210</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Main Hourly Traffic Chart
+        const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+        new Chart(hourlyCtx, {
+            type: 'line',
+            data: {
+                labels: ['7am', '8am', '9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm'],
+                datasets: [{
+                    label: 'Latte Sales',
+                    data: [12, 25, 45, 95, 40, 30, 25, 35, 50, 45],
+                    borderColor: '#d4a373',
+                    backgroundColor: 'rgba(212, 163, 115, 0.1)',
+                    fill: true, tension: 0.4, borderWidth: 3, pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a8a29e' } },
+                    x: { grid: { display: false }, ticks: { color: '#a8a29e' } }
+                }
+            }
+        });
+
+        // Sales Distribution Pie
+        const prodCtx = document.getElementById('productChart').getContext('2d');
+        new Chart(prodCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Latte', 'Espresso', 'Cappuccino', 'Cocoa'],
+                datasets: [{
+                    data: [40, 15, 30, 15],
+                    backgroundColor: ['#d4a373', '#8b5e3c', '#bc8a5f', '#603808'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: { cutout: '75%', plugins: { legend: { position: 'bottom', labels: { color: '#a8a29e', usePointStyle: true, padding: 20 } } } }
+        });
+    </script>
+</body>
+</html>
